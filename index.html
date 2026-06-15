@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="小一打卡">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💃</text></svg>">
+  <title>小一打卡 · 30天塑形计划</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #f8f6f1;
+      --card: #ffffff;
+      --primary: #e86a7a;
+      --primary-light: #fce8eb;
+      --text: #2d2d2d;
+      --text-light: #8a8a8a;
+      --success: #5cb85c;
+      --border: #eee;
+      --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 0 0 100px 0;
+      min-height: 100vh;
+    }
+    .header {
+      background: linear-gradient(135deg, #e86a7a, #d4576a);
+      color: white;
+      padding: 60px 20px 24px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .header p {
+      font-size: 14px;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+    .header .date {
+      font-size: 13px;
+      opacity: 0.7;
+      margin-top: 6px;
+    }
+    .progress-ring-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin: -40px 16px 0;
+      padding: 20px 16px;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      z-index: 20;
+    }
+    .stat-item {
+      text-align: center;
+      flex: 1;
+    }
+    .stat-item .num {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .stat-item .label {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+    .stat-item .num.green { color: var(--success); }
+    section {
+      margin: 16px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title span { font-size: 18px; }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s;
+    }
+    .check-item:active { background: #f9f9f9; }
+    .check-item:last-child { border-bottom: none; }
+    .check-box {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      font-size: 12px;
+      color: white;
+    }
+    .check-box.done {
+      background: var(--success);
+      border-color: var(--success);
+    }
+    .check-item .text {
+      flex: 1;
+      font-size: 15px;
+    }
+    .check-item .text small {
+      display: block;
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+    .check-item .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .weight-input-wrap {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      gap: 10px;
+    }
+    .weight-input-wrap input {
+      flex: 1;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 16px;
+      outline: none;
+      background: #fafafa;
+      font-family: inherit;
+    }
+    .weight-input-wrap input:focus {
+      border-color: var(--primary);
+      background: white;
+    }
+    .weight-input-wrap button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .weight-input-wrap button:active { opacity: 0.8; }
+    .history-chart {
+      padding: 14px 16px;
+    }
+    .history-bar-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 80px;
+      padding: 0 4px;
+    }
+    .bar-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      max-width: 36px;
+    }
+    .bar {
+      width: 100%;
+      max-width: 24px;
+      border-radius: 4px 4px 0 0;
+      background: var(--primary-light);
+      transition: height 0.3s;
+      min-height: 4px;
+    }
+    .bar.today {
+      background: var(--primary);
+    }
+    .bar-label {
+      font-size: 9px;
+      color: var(--text-light);
+      white-space: nowrap;
+    }
+    .no-data {
+      text-align: center;
+      color: var(--text-light);
+      font-size: 13px;
+      padding: 20px;
+    }
+    .reset-btn {
+      text-align: center;
+      margin-top: 6px;
+    }
+    .reset-btn button {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      font-size: 12px;
+      padding: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-light);
+      padding: 20px 16px 30px;
+      line-height: 1.6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1a1e;
+        --card: #252529;
+        --text: #f0f0f0;
+        --text-light: #8a8a8e;
+        --border: #333;
+        --shadow: 0 2px 12px rgba(0,0,0,0.2);
+      }
+      .weight-input-wrap input {
+        background: #333;
+        border-color: #444;
+        color: white;
+      }
+      .header { background: linear-gradient(135deg, #b85262, #a84758); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>💃 小一 · 30天打卡</h1>
+  <p>目标：62 → 57 kg</p>
+  <div class="date" id="todayDate"></div>
+</div>
+
+<!-- 统计 -->
+<div class="progress-ring-wrap">
+  <div class="stat-item">
+    <div class="num" id="streakDays">0</div>
+    <div class="label">连续打卡</div>
+  </div>
+  <div class="stat-item">
+    <div class="num" id="totalDays">0</div>
+    <div class="label">累计打卡</div>
+  </div>
+  <div class="stat-item">
+    <div class="num" id="goalDays">0/30</div>
+    <div class="label">计划进度</div>
+  </div>
+</div>
+
+<!-- 体重 -->
+<section>
+  <div class="section-title"><span>⚖️</span> 记录体重</div>
+  <div class="card weight-input-wrap">
+    <input type="number" id="weightInput" step="0.1" placeholder="输入体重 kg" min="30" max="100">
+    <button id="weightBtn">记录</button>
+  </div>
+  <div class="card" style="margin-top:10px;">
+    <div class="history-chart" id="weightChart">
+      <div class="no-data">还没有体重记录，开始打卡吧 📝</div>
+    </div>
+  </div>
+</section>
+
+<!-- 打卡清单 -->
+<section>
+  <div class="section-title"><span>✅</span> 今日打卡</div>
+  <div class="card" id="checklist"></div>
+</section>
+
+<!-- 重置 -->
+<div class="reset-btn">
+  <button id="resetTodayBtn">🔄 重置今日打卡</button>
+</div>
+
+<div class="footer-note">
+  保存到桌面 · 每天打开 ✅<br>
+  坚持30天，你会感谢自己的 💪
+</div>
+
+<script>
+const STORAGE_KEY = 'xiao_yi_checkin_v1';
+
+// 打卡项定义
+const ITEMS = [
+  { id: 'walk', text: '🚶 早上走10000步', note: '空腹左旋后出发' },
+  { id: 'breakfast', text: '🥤 蛋白粉+羽衣甘蓝+咖啡', note: '吃完补剂' },
+  { id: 'lunch', text: '🥗 照菜单吃午餐', note: '沙拉+蛋白+粗粮' },
+  { id: 'dinner', text: '🥬 晚餐菜+蛋白', note: '19:00前吃完' },
+  { id: 'water', text: '💧 喝够2000ml水/茶', note: '' },
+  { id: 'supplement', text: '💊 补剂吃齐了', note: 'B族+鱼油+钙+D3+Q10' },
+  { id: 'dance', text: '💃 晚上跳舞15min', note: 'optional bonus ✨' },
+];
+
+// 加载存储
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : { streak: 0, total: 0, weights: {}, checkins: {} };
+  } catch { return { streak: 0, total: 0, weights: {}, checkins: {} }; }
+}
+
+function saveData(d) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+}
+
+function getToday() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+function getDateLabel(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  const weekdays = ['日','一','二','三','四','五','六'];
+  const m = d.getMonth() + 1;
+  const day = d.getDate();
+  return `${m}/${day} 周${weekdays[d.getDay()]}`;
+}
+
+// 计算连续打卡
+function calcStreak(data) {
+  const dates = Object.keys(data.checkins).sort().reverse();
+  if (dates.length === 0) return 0;
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < dates.length; i++) {
+    const checkDate = new Date(dates[i] + 'T00:00:00');
+    const expected = new Date(today);
+    expected.setDate(expected.getDate() - i);
+    if (checkDate.getTime() === expected.getTime()) {
+      const items = data.checkins[dates[i]] || [];
+      if (items.length >= ITEMS.length) streak++;
+      else break;
+    } else break;
+  }
+  return streak;
+}
+
+function render() {
+  const data = loadData();
+  const today = getToday();
+
+  // 日期
+  document.getElementById('todayDate').textContent = getDateLabel(today) + ' · 坚持第' + (data.total+1) + '天';
+
+  // 统计
+  const streak = calcStreak(data);
+  document.getElementById('streakDays').textContent = streak;
+  document.getElementById('totalDays').textContent = data.total;
+  const goalDays = Math.min(data.total, 30);
+  document.getElementById('goalDays').textContent = goalDays + '/30';
+
+  // 体重记录
+  const weights = data.weights || {};
+  const weightKeys = Object.keys(weights).sort();
+  const chartEl = document.getElementById('weightChart');
+
+  if (weightKeys.length === 0) {
+    chartEl.innerHTML = '<div class="no-data">还没有体重记录，开始打卡吧 📝</div>';
+  } else {
+    const recent = weightKeys.slice(-7);
+    const maxW = Math.max(...recent.map(k => weights[k]));
+    const minW = Math.min(...recent.map(k => weights[k]));
+    const range = Math.max(maxW - minW, 1);
+
+    let html = '<div class="history-bar-wrap">';
+    recent.forEach(k => {
+      const h = ((weights[k] - minW + 0.1) / (range + 0.2)) * 60;
+      const barH = Math.max(80 - h, 8);
+      const isToday = k === today;
+      html += `<div class="bar-item">
+        <div class="bar ${isToday ? 'today' : ''}" style="height:${barH}px"></div>
+        <div class="bar-label">${weights[k]}<br>${k.slice(5)}</div>
+      </div>`;
+    });
+    html += '</div>';
+    chartEl.innerHTML = html;
+  }
+
+  // 重置体重输入
+  document.getElementById('weightInput').value = weights[today] || '';
+
+  // 打卡清单
+  const checklist = data.checkins[today] || [];
+  const listEl = document.getElementById('checklist');
+  listEl.innerHTML = ITEMS.map(item => {
+    const done = checklist.includes(item.id);
+    return `<div class="check-item" data-id="${item.id}">
+      <div class="check-box ${done ? 'done' : ''}">${done ? '✓' : ''}</div>
+      <div class="text">
+        ${item.text}
+        ${item.note ? `<small>${item.note}</small>` : ''}
+      </div>
+      ${done ? '' : `<div class="badge">待打卡</div>`}
+    </div>`;
+  }).join('');
+
+  // 绑定点击事件
+  document.querySelectorAll('.check-item').forEach(el => {
+    el.addEventListener('click', function() {
+      const id = this.dataset.id;
+      const data2 = loadData();
+      const today2 = getToday();
+      if (!data2.checkins[today2]) data2.checkins[today2] = [];
+
+      const idx = data2.checkins[today2].indexOf(id);
+      if (idx > -1) {
+        data2.checkins[today2].splice(idx, 1);
+      } else {
+        data2.checkins[today2].push(id);
+      }
+
+      // 更新 total
+      const allDates = Object.keys(data2.checkins);
+      let fullDays = 0;
+      allDates.forEach(d => {
+        if (data2.checkins[d].length >= ITEMS.length) fullDays++;
+      });
+      data2.total = fullDays;
+
+      saveData(data2);
+      render();
+    });
+  });
+}
+
+// 体重记录
+document.getElementById('weightBtn').addEventListener('click', function() {
+  const val = parseFloat(document.getElementById('weightInput').value);
+  if (!val || val < 30 || val > 100) {
+    alert('请输入合理的体重（30-100 kg）');
+    return;
+  }
+  const data = loadData();
+  const today = getToday();
+  if (!data.weights) data.weights = {};
+  data.weights[today] = val;
+  saveData(data);
+  render();
+});
+
+// 回车也能记录体重
+document.getElementById('weightInput').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') document.getElementById('weightBtn').click();
+});
+
+// 重置今日
+document.getElementById('resetTodayBtn').addEventListener('click', function() {
+  if (!confirm('确定重置今日打卡和体重记录？')) return;
+  const data = loadData();
+  const today = getToday();
+  delete data.checkins[today];
+  if (data.weights) delete data.weights[today];
+  // 重新计算 total
+  const allDates = Object.keys(data.checkins);
+  let fullDays = 0;
+  allDates.forEach(d => {
+    if (data.checkins[d].length >= ITEMS.length) fullDays++;
+  });
+  data.total = fullDays;
+  saveData(data);
+  render();
+});
+
+// 初始化
+render();
+</script>
+
+</body>
+</html>
